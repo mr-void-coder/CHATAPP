@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatApp</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+  
+  body {
+    background: #111b21;
+    color: #e9edef;
+    height: 100vh;
+    display: flex;
+    overflow: hidden;
+  }
+  
+  /* Sidebar */
+  .sidebar {
+    width: 35%;
+    max-width: 420px;
+    background: #111b21;
+    border-right: 1px solid #2a3942;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .header {
+    padding: 12px 16px;
+    background: #202c33;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 59px;
+  }
+  
+  .header h2 {
+    font-size: 18px;
+    font-weight: 600;
+  }
+  
+  .search {
+    padding: 8px 12px;
+    background: #111b21;
+  }
+  
+  .search input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: none;
+    background: #202c33;
+    color: #e9edef;
+    outline: none;
+  }
+  
+  .chats {
+    flex: 1;
+    overflow-y: auto;
+  }
+  
+  .chat-item {
+    display: flex;
+    padding: 12px 16px;
+    gap: 12px;
+    cursor: pointer;
+    border-bottom: 1px solid #222d34;
+  }
+  
+  .chat-item:hover, .chat-item.active {
+    background: #202c33;
+  }
+  
+  .avatar {
+    width: 49px;
+    height: 49px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffd700, #ff6b00);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: #111b21;
+  }
+  
+  .chat-info {
+    flex: 1;
+    overflow: hidden;
+  }
+  
+  .chat-info h4 {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  
+  .chat-info p {
+    font-size: 14px;
+    color: #8696a0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  /* Chat Area */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #0b141a;
+    background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path fill="%231a252f" d="M0 0h100v100H0z"/></svg>');
+  }
+  
+  .chat-header {
+    padding: 12px 16px;
+    background: #202c33;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 59px;
+  }
+  
+  .messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .message {
+    max-width: 65%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    position: relative;
+    word-wrap: break-word;
+  }
+  
+  .message.sent {
+    align-self: flex-end;
+    background: #005c4b;
+    border-top-right-radius: 2px;
+  }
+  
+  .message.received {
+    align-self: flex-start;
+    background: #202c33;
+    border-top-left-radius: 2px;
+  }
+  
+  .message-time {
+    font-size: 11px;
+    color: #8696a0;
+    margin-top: 4px;
+    text-align: right;
+  }
+  
+  .input-area {
+    padding: 12px 16px;
+    background: #202c33;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  
+  .input-area input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: none;
+    background: #2a3942;
+    color: #e9edef;
+    outline: none;
+    font-size: 15px;
+  }
+  
+  .send-btn {
+    background: #00a884;
+    border: none;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+  }
+  
+  .send-btn:hover {
+    background: #00b894;
+  }
+  
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .sidebar.active { display: flex; width: 100%; max-width: 100%; }
+    .chat-area { display: none; }
+    .chat-area.active { display: flex; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="sidebar" id="sidebar">
+    <div class="header">
+      <h2>Chats</h2>
+    </div>
+    <div class="search">
+      <input type="text" placeholder="Search or start new chat" id="search">
+    </div>
+    <div class="chats" id="chats">
+      <div class="chat-item active" onclick="openChat('TEAM SINGLE EMPIRE')">
+        <div class="avatar">TSE</div>
+        <div class="chat-info">
+          <h4>TEAM SINGLE EMPIRE</h4>
+          <p>No excuses. Ship daily.</p>
+        </div>
+      </div>
+      <div class="chat-item" onclick="openChat('Alex')">
+        <div class="avatar">A</div>
+        <div class="chat-info">
+          <h4>Alex</h4>
+          <p>Bro, hitting the gym now</p>
+        </div>
+      </div>
+      <div class="chat-item" onclick="openChat('Maya')">
+        <div class="avatar">M</div>
+        <div class="chat-info">
+          <h4>Maya</h4>
+          <p>Sent you the design files</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-area active" id="chatArea">
+    <div class="chat-header">
+      <div class="avatar" id="chatAvatar">TSE</div>
+      <h3 id="chatName">TEAM SINGLE EMPIRE</h3>
+    </div>
+    <div class="messages" id="messages">
+      <div class="message received">
+        Welcome to TEAM SINGLE EMPIRE. No excuses, only execution.
+        <div class="message-time">10:30</div>
+      </div>
+      <div class="message sent">
+        Locked in. What’s the task today?
+        <div class="message-time">10:32</div>
+      </div>
+    </div>
+    <div class="input-area">
+      <input type="text" placeholder="Type a message" id="messageInput" onkeypress="if(event.key==='Enter') sendMessage()">
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+<script>
+  let currentChat = 'TEAM SINGLE EMPIRE';
+  
+  function openChat(name) {
+    currentChat = name;
+    document.getElementById('chatName').textContent = name;
+    document.getElementById('chatAvatar').textContent = name.substring(0,2).toUpperCase();
+    
+    // Mobile toggle
+    if (window.innerWidth <= 768) {
+      document.getElementById('sidebar').classList.remove('active');
+      document.getElementById('chatArea').classList.add('active');
+    }
+    
+    // Clear messages for demo
+    document.getElementById('messages').innerHTML = '';
+  }
+  
+  function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const text = input.value.trim();
+    if (!text) return;
+    
+    const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'message sent';
+    msgDiv.innerHTML = `${text}<div class="message-time">${time}</div>`;
+    
+    document.getElementById('messages').appendChild(msgDiv);
+    input.value = '';
+    document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+    
+    // Fake reply for demo
+    setTimeout(() => {
+      const reply = document.createElement('div');
+      reply.className = 'message received';
+      reply.innerHTML = `Got it. Keep building.<div class="message-time">${time}</div>`;
+      document.getElementById('messages').appendChild(reply);
+      document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+    }, 1000);
+  }
+</script>
+
+</body>
+  </html>
