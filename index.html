@@ -6,297 +6,322 @@
 <title>ChatApp</title>
 <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-  
-  body {
-    background: #111b21;
-    color: #e9edef;
-    height: 100vh;
-    display: flex;
-    overflow: hidden;
+  body { background: #111b21; color: #e9edef; height: 100vh; display: flex; overflow: hidden; }
+
+  /* Login Screen */
+  #loginScreen {
+    width: 100%; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 15px; padding: 20px;
   }
-  
-  /* Sidebar */
-  .sidebar {
-    width: 35%;
-    max-width: 420px;
-    background: #111b21;
-    border-right: 1px solid #2a3942;
-    display: flex;
-    flex-direction: column;
+  #loginScreen input, #loginScreen button {
+    padding: 14px 20px; border-radius: 8px; border: none; font-size: 16px; width: 100%; max-width: 350px;
   }
-  
-  .header {
-    padding: 12px 16px;
-    background: #202c33;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 59px;
+  #loginScreen input { background: #202c33; color: #e9edef; }
+  #loginScreen button { background: #00a884; color: white; cursor: pointer; font-weight: 600; }
+  #recaptcha { margin: 10px 0; }
+
+  /* Main App */
+  #app { display: none; width: 100%; height: 100%; }
+ .sidebar { width: 35%; max-width: 420px; background: #111b21; border-right: 1px solid #2a3942; display: flex; flex-direction: column; }
+ .header { padding: 12px 16px; background: #202c33; display: flex; align-items: center; justify-content: space-between; height: 59px; }
+ .header h2 { font-size: 18px; font-weight: 600; }
+ .header button { background: none; border: 1px solid #8696a0; color: #8696a0; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+ .header button:hover { background: #2a3942; }
+ .chats { flex: 1; overflow-y: auto; }
+ .chat-item { display: flex; padding: 12px 16px; gap: 12px; cursor: pointer; border-bottom: 1px solid #222d34; }
+ .chat-item:hover,.chat-item.active { background: #202c33; }
+ .avatar { width: 49px; height: 49px; border-radius: 50%; background: linear-gradient(135deg, #ffd700, #ff6b00); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #111b21; }
+ .chat-info { flex: 1; overflow: hidden; }
+ .chat-info h4 { font-size: 16px; margin-bottom: 4px; }
+ .chat-info p { font-size: 14px; color: #8696a0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+ .chat-area { flex: 1; display: flex; flex-direction: column; background: #0b141a; }
+ .chat-header { padding: 12px 16px; background: #202c33; display: flex; align-items: center; gap: 12px; height: 59px; }
+ .messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+ .message { max-width: 65%; padding: 8px 12px; border-radius: 8px; position: relative; word-wrap: break-word; }
+ .message.sent { align-self: flex-end; background: #005c4b; border-top-right-radius: 2px; }
+ .message.received { align-self: flex-start; background: #202c33; border-top-left-radius: 2px; }
+ .message-time { font-size: 11px; color: #8696a0; margin-top: 4px; text-align: right; }
+ .input-area { padding: 12px 16px; background: #202c33; display: flex; gap: 12px; align-items: center; }
+ .input-area input { flex: 1; padding: 12px 16px; border-radius: 8px; border: none; background: #2a3942; color: #e9edef; outline: none; font-size: 15px; }
+ .send-btn { background: #00a884; border: none; width: 45px; height: 45px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; color: white; }
+
+  /* New Chat Modal */
+  #newChatModal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7); align-items: center; justify-content: center; z-index: 100;
   }
-  
-  .header h2 {
-    font-size: 18px;
-    font-weight: 600;
+  #newChatModal.active { display: flex; }
+ .modal-content {
+    background: #202c33; padding: 24px; border-radius: 12px; width: 90%; max-width: 400px;
   }
-  
-  .search {
-    padding: 8px 12px;
-    background: #111b21;
-  }
-  
-  .search input {
-    width: 100%;
-    padding: 9px 12px;
-    border-radius: 8px;
-    border: none;
-    background: #202c33;
-    color: #e9edef;
-    outline: none;
-  }
-  
-  .chats {
-    flex: 1;
-    overflow-y: auto;
-  }
-  
-  .chat-item {
-    display: flex;
-    padding: 12px 16px;
-    gap: 12px;
-    cursor: pointer;
-    border-bottom: 1px solid #222d34;
-  }
-  
-  .chat-item:hover, .chat-item.active {
-    background: #202c33;
-  }
-  
-  .avatar {
-    width: 49px;
-    height: 49px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #ffd700, #ff6b00);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    color: #111b21;
-  }
-  
-  .chat-info {
-    flex: 1;
-    overflow: hidden;
-  }
-  
-  .chat-info h4 {
-    font-size: 16px;
-    margin-bottom: 4px;
-  }
-  
-  .chat-info p {
-    font-size: 14px;
-    color: #8696a0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  
-  /* Chat Area */
-  .chat-area {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background: #0b141a;
-    background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path fill="%231a252f" d="M0 0h100v100H0z"/></svg>');
-  }
-  
-  .chat-header {
-    padding: 12px 16px;
-    background: #202c33;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    height: 59px;
-  }
-  
-  .messages {
-    flex: 1;
-    padding: 20px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  
-  .message {
-    max-width: 65%;
-    padding: 8px 12px;
-    border-radius: 8px;
-    position: relative;
-    word-wrap: break-word;
-  }
-  
-  .message.sent {
-    align-self: flex-end;
-    background: #005c4b;
-    border-top-right-radius: 2px;
-  }
-  
-  .message.received {
-    align-self: flex-start;
-    background: #202c33;
-    border-top-left-radius: 2px;
-  }
-  
-  .message-time {
-    font-size: 11px;
-    color: #8696a0;
-    margin-top: 4px;
-    text-align: right;
-  }
-  
-  .input-area {
-    padding: 12px 16px;
-    background: #202c33;
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-  
-  .input-area input {
-    flex: 1;
-    padding: 12px 16px;
-    border-radius: 8px;
-    border: none;
-    background: #2a3942;
-    color: #e9edef;
-    outline: none;
-    font-size: 15px;
-  }
-  
-  .send-btn {
-    background: #00a884;
-    border: none;
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-  }
-  
-  .send-btn:hover {
-    background: #00b894;
-  }
-  
-  @media (max-width: 768px) {
-    .sidebar { display: none; }
-    .sidebar.active { display: flex; width: 100%; max-width: 100%; }
-    .chat-area { display: none; }
-    .chat-area.active { display: flex; }
-  }
+ .modal-content input { width: 100%; padding: 12px; margin: 15px 0; border-radius: 8px; border: none; background: #2a3942; color: #e9edef; }
+ .modal-content button { padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; margin-right: 10px; }
+ .btn-primary { background: #00a884; color: white; }
+ .btn-secondary { background: #2a3942; color: #e9edef; }
 </style>
 </head>
 <body>
 
-  <div class="sidebar" id="sidebar">
+<div id="loginScreen">
+  <h2>Login to ChatApp</h2>
+  <input type="tel" id="phone" placeholder="+1234567890">
+  <div id="recaptcha"></div>
+  <button onclick="sendOTP()">Send OTP</button>
+  <input type="text" id="otp" placeholder="Enter OTP" style="display:none;">
+  <button id="verifyBtn" onclick="verifyOTP()" style="display:none;">Verify</button>
+</div>
+
+<div id="app">
+  <div class="sidebar">
     <div class="header">
       <h2>Chats</h2>
+      <button onclick="openNewChatModal()">New Chat</button>
     </div>
-    <div class="search">
-      <input type="text" placeholder="Search or start new chat" id="search">
-    </div>
-    <div class="chats" id="chats">
-      <div class="chat-item active" onclick="openChat('TEAM SINGLE EMPIRE')">
-        <div class="avatar">TSE</div>
-        <div class="chat-info">
-          <h4>TEAM SINGLE EMPIRE</h4>
-          <p>No excuses. Ship daily.</p>
-        </div>
-      </div>
-      <div class="chat-item" onclick="openChat('Alex')">
-        <div class="avatar">A</div>
-        <div class="chat-info">
-          <h4>Alex</h4>
-          <p>Bro, hitting the gym now</p>
-        </div>
-      </div>
-      <div class="chat-item" onclick="openChat('Maya')">
-        <div class="avatar">M</div>
-        <div class="chat-info">
-          <h4>Maya</h4>
-          <p>Sent you the design files</p>
-        </div>
-      </div>
+    <div class="chats" id="chats"></div>
+    <div class="header">
+      <button onclick="logout()">Logout</button>
     </div>
   </div>
 
-  <div class="chat-area active" id="chatArea">
+  <div class="chat-area">
     <div class="chat-header">
-      <div class="avatar" id="chatAvatar">TSE</div>
-      <h3 id="chatName">TEAM SINGLE EMPIRE</h3>
+      <div class="avatar" id="chatAvatar">?</div>
+      <h3 id="chatName">Select a chat</h3>
     </div>
-    <div class="messages" id="messages">
-      <div class="message received">
-        Welcome to TEAM SINGLE EMPIRE. No excuses, only execution.
-        <div class="message-time">10:30</div>
-      </div>
-      <div class="message sent">
-        Locked in. What’s the task today?
-        <div class="message-time">10:32</div>
-      </div>
-    </div>
+    <div class="messages" id="messages"></div>
     <div class="input-area">
       <input type="text" placeholder="Type a message" id="messageInput" onkeypress="if(event.key==='Enter') sendMessage()">
       <button class="send-btn" onclick="sendMessage()">➤</button>
     </div>
   </div>
+</div>
 
-<script>
-  let currentChat = 'TEAM SINGLE EMPIRE';
-  
-  function openChat(name) {
-    currentChat = name;
-    document.getElementById('chatName').textContent = name;
-    document.getElementById('chatAvatar').textContent = name.substring(0,2).toUpperCase();
-    
-    // Mobile toggle
-    if (window.innerWidth <= 768) {
-      document.getElementById('sidebar').classList.remove('active');
-      document.getElementById('chatArea').classList.add('active');
+<div id="newChatModal">
+  <div class="modal-content">
+    <h3>Start New Chat</h3>
+    <input type="tel" id="newChatPhone" placeholder="Enter phone number +1234567890">
+    <div>
+      <button class="btn-primary" onclick="createChat()">Start</button>
+      <button class="btn-secondary" onclick="closeNewChatModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+// YOUR FIREBASE CONFIG
+const firebaseConfig = {
+  apiKey: "AIzaSyC8TaGzgAc8egHWt4j-2TKBqDrH9j1Ca-g",
+  authDomain: "whatsapp-bfe0a.firebaseapp.com",
+  projectId: "whatsapp-bfe0a",
+  storageBucket: "whatsapp-bfe0a.firebasestorage.app",
+  messagingSenderId: "188938232279",
+  appId: "1:188938232279:web:cbd1cfcb2faa12e413ab92"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let confirmationResult, currentUser, currentChatId, keyPair, sharedKeys = {}, chatUnsubscribe = null;
+
+window.sendOTP = async () => {
+  if (!window.recaptchaVerifier) {
+    window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha', { size: 'normal' });
+  }
+  const phone = document.getElementById('phone').value;
+  try {
+    confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+    document.getElementById('otp').style.display = 'block';
+    document.getElementById('verifyBtn').style.display = 'block';
+    alert('OTP sent!');
+  } catch (e) {
+    alert('Error: ' + e.message);
+  }
+};
+
+window.verifyOTP = async () => {
+  const code = document.getElementById('otp').value;
+  try {
+    await confirmationResult.confirm(code);
+  } catch (e) {
+    alert('Invalid OTP: ' + e.message);
+  }
+};
+
+window.logout = () => signOut(auth);
+
+onAuthStateChanged(auth, async (user) => {
+  if (user) {
+    currentUser = user;
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    await setupKeys();
+    loadChats();
+  } else {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+  }
+});
+
+async function setupKeys() {
+  const keyData = localStorage.getItem('keyPair_' + currentUser.uid);
+  if (keyData) {
+    const jwk = JSON.parse(keyData);
+    keyPair = {
+      privateKey: await crypto.subtle.importKey('jwk', jwk.privateKey, {name: 'ECDH', namedCurve: 'P-256'}, true, ['deriveBits']),
+      publicKey: await crypto.subtle.importKey('jwk', jwk.publicKey, {name: 'ECDH', namedCurve: 'P-256'}, true, [])
+    };
+  } else {
+    keyPair = await crypto.subtle.generateKey({name: 'ECDH', namedCurve: 'P-256'}, true, ['deriveBits']);
+    const privJwk = await crypto.subtle.exportKey('jwk', keyPair.privateKey);
+    const pubJwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
+    localStorage.setItem('keyPair_' + currentUser.uid, JSON.stringify({privateKey: privJwk, publicKey: pubJwk}));
+    await setDoc(doc(db, 'users', currentUser.uid), { publicKey: pubJwk, phone: currentUser.phoneNumber });
+  }
+}
+
+function loadChats() {
+  const q = query(collection(db, 'chats'), where('members', 'array-contains', currentUser.uid), orderBy('lastMsgTime', 'desc'));
+  onSnapshot(q, (snapshot) => {
+    const chatsDiv = document.getElementById('chats');
+    chatsDiv.innerHTML = '';
+    snapshot.forEach(docSnap => {
+      const chat = docSnap.data();
+      const otherId = chat.members.find(id => id!== currentUser.uid);
+      chatsDiv.innerHTML += `
+        <div class="chat-item" onclick="openChat('${docSnap.id}', '${otherId}')">
+          <div class="avatar">${otherId.slice(-4)}</div>
+          <div class="chat-info">
+            <h4>${otherId}</h4>
+            <p>${chat.lastMsg || 'Start chatting'}</p>
+          </div>
+        </div>`;
+    });
+  });
+}
+
+window.openChat = async (chatId, otherId) => {
+  if (chatUnsubscribe) chatUnsubscribe();
+  currentChatId = chatId;
+  document.getElementById('chatName').textContent = otherId;
+  document.getElementById('chatAvatar').textContent = otherId.slice(-4);
+
+  if (!sharedKeys[otherId]) {
+    const otherUser = await getDoc(doc(db, 'users', otherId));
+    if (!otherUser.exists()) {
+      alert('User not found');
+      return;
     }
-    
-    // Clear messages for demo
-    document.getElementById('messages').innerHTML = '';
+    const otherPubKey = await crypto.subtle.importKey('jwk', otherUser.data().publicKey, {name: 'ECDH', namedCurve: 'P-256'}, true, []);
+    const sharedSecret = await crypto.subtle.deriveBits({name: 'ECDH', public: otherPubKey}, keyPair.privateKey, 256);
+    sharedKeys[otherId] = await crypto.subtle.importKey('raw', sharedSecret, 'AES-GCM', false, ['encrypt', 'decrypt']);
   }
-  
-  function sendMessage() {
-    const input = document.getElementById('messageInput');
-    const text = input.value.trim();
-    if (!text) return;
-    
-    const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-    
-    const msgDiv = document.createElement('div');
-    msgDiv.className = 'message sent';
-    msgDiv.innerHTML = `${text}<div class="message-time">${time}</div>`;
-    
-    document.getElementById('messages').appendChild(msgDiv);
-    input.value = '';
-    document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
-    
-    // Fake reply for demo
-    setTimeout(() => {
-      const reply = document.createElement('div');
-      reply.className = 'message received';
-      reply.innerHTML = `Got it. Keep building.<div class="message-time">${time}</div>`;
-      document.getElementById('messages').appendChild(reply);
-      document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
-    }, 1000);
-  }
-</script>
 
+  const q = query(collection(db, 'chats', chatId, 'messages'), orderBy('timestamp'));
+  chatUnsubscribe = onSnapshot(q, async (snapshot) => {
+    const msgsDiv = document.getElementById('messages');
+    msgsDiv.innerHTML = '';
+    for (const docSnap of snapshot.docs) {
+      const msg = docSnap.data();
+      let text = msg.text;
+      if (msg.ciphertext && msg.sender!== currentUser.uid) {
+        try {
+          text = await decryptMessage(msg);
+        } catch { text = '[Unable to decrypt]' }
+      }
+      const div = document.createElement('div');
+      div.className = 'message ' + (msg.sender === currentUser.uid? 'sent' : 'received');
+      div.innerHTML = `${text}<div class="message-time">${msg.timestamp?.toDate? new Date(msg.timestamp.toDate()).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : ''}</div>`;
+      msgsDiv.appendChild(div);
+    }
+    msgsDiv.scrollTop = msgsDiv.scrollHeight;
+  });
+};
+
+async function encryptMessage(text, otherId) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encoded = new TextEncoder().encode(text);
+  const ciphertext = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, sharedKeys[otherId], encoded);
+  return {
+    ciphertext: btoa(String.fromCharCode(...new Uint8Array(ciphertext))),
+    iv: btoa(String.fromCharCode(...iv))
+  };
+}
+
+async function decryptMessage(msg) {
+  const ciphertext = Uint8Array.from(atob(msg.ciphertext), c => c.charCodeAt(0));
+  const iv = Uint8Array.from(atob(msg.iv), c => c.charCodeAt(0));
+  const decrypted = await crypto.subtle.decrypt({name: 'AES-GCM', iv}, sharedKeys[msg.sender], ciphertext);
+  return new TextDecoder().decode(decrypted);
+}
+
+window.sendMessage = async () => {
+  const input = document.getElementById('messageInput');
+  const text = input.value.trim();
+  if (!text ||!currentChatId) return;
+
+  const otherId = currentChatId.split('_').find(id => id!== currentUser.uid);
+  const {ciphertext, iv} = await encryptMessage(text, otherId);
+
+  await addDoc(collection(db, 'chats', currentChatId, 'messages'), {
+    sender: currentUser.uid,
+    ciphertext, iv,
+    timestamp: serverTimestamp()
+  });
+  await setDoc(doc(db, 'chats', currentChatId), {
+    lastMsg: 'Encrypted message',
+    lastMsgTime: serverTimestamp()
+  }, { merge: true });
+  input.value = '';
+};
+
+window.openNewChatModal = () => {
+  document.getElementById('newChatModal').classList.add('active');
+};
+
+window.closeNewChatModal = () => {
+  document.getElementById('newChatModal').classList.remove('active');
+  document.getElementById('newChatPhone').value = '';
+};
+
+window.createChat = async () => {
+  const phone = document.getElementById('newChatPhone').value;
+  if (!phone) return;
+
+  // Find user by phone
+  const q = query(collection(db, 'users'), where('phone', '==', phone));
+  const snapshot = await getDocs(q);
+  if (snapshot.empty) {
+    alert('User not found. Make sure they have logged in at least once.');
+    return;
+  }
+
+  const otherUid = snapshot.docs[0].id;
+  if (otherUid === currentUser.uid) {
+    alert('Cannot chat with yourself');
+    return;
+  }
+
+  const chatId = [currentUser.uid, otherUid].sort().join('_');
+  const chatRef = doc(db, 'chats', chatId);
+  const chatSnap = await getDoc(chatRef);
+
+  if (!chatSnap.exists()) {
+    await setDoc(chatRef, {
+      members: [currentUser.uid, otherUid],
+      lastMsg: '',
+      lastMsgTime: null
+    });
+  }
+
+  closeNewChatModal();
+  openChat(chatId, otherUid);
+};
+</script>
 </body>
-  </html>
+</html>
